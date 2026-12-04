@@ -1,0 +1,1578 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Snail Emmet Studio — Belajar & Latihan Emmet VS Code</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <!-- Font Awesome untuk ikon -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            vscode: {
+              bg: '#1e1e1e',
+              sidebar: '#252526',
+              activity: '#333333',
+              border: '#3c3c3c',
+              hover: '#2a2d2e',
+              accent: '#007acc',
+              text: '#cccccc',
+              muted: '#858585',
+            },
+            snail: {
+              lime: '#a3e635',
+              emerald: '#10b981',
+              amber: '#f59e0b',
+              shell: '#fb923c',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Custom Scrollbar ala VS Code */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #1e1e1e;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #424242;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #555555;
+    }
+
+    /* Animasi Siput Meluncur & Berjalan */
+    @keyframes snailBob {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-3px) rotate(1.5deg); }
+    }
+    @keyframes trailGlow {
+      0%, 100% { opacity: 0.4; }
+      50% { opacity: 0.9; }
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.85); opacity: 0; }
+      70% { transform: scale(1.03); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(-10px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(80px) rotate(360deg); opacity: 0; }
+    }
+
+    .snail-mascot {
+      animation: snailBob 2.2s ease-in-out infinite;
+    }
+    .slime-trail {
+      animation: trailGlow 2.5s ease-in-out infinite;
+    }
+    .animate-pop {
+      animation: popIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Syntax Highlighting Colors (VS Code Dark+ Theme) */
+    .hl-tag { color: #569cd6; }
+    .hl-bracket { color: #808080; }
+    .hl-attr { color: #9cdcfe; }
+    .hl-val { color: #ce9178; }
+    .hl-text { color: #d4d4d4; }
+    .hl-doctype { color: #6a9955; font-style: italic; }
+  </style>
+</head>
+<body class="bg-vscode-bg text-vscode-text font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-200 min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container (Pengganti alert()) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top VS Code Title Bar & Header -->
+  <header class="bg-[#2d2d2d] border-b border-vscode-border px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-40">
+    <!-- Kiri: Window Dots + Logo Siput -->
+    <div class="flex items-center gap-3">
+      <div class="hidden sm:flex items-center gap-1.5 mr-1">
+        <span class="w-3 h-3 rounded-full bg-[#ff5f56] inline-block"></span>
+        <span class="w-3 h-3 rounded-full bg-[#ffbd2e] inline-block"></span>
+        <span class="w-3 h-3 rounded-full bg-[#27c93f] inline-block"></span>
+      </div>
+
+      <div class="flex items-center gap-2.5 bg-[#1e1e1e] px-3 py-1.5 rounded-xl border border-vscode-border shadow-inner">
+        <!-- SVG Maskot Siput Lucu -->
+        <svg class="w-7 h-7 snail-mascot shrink-0" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Badan Siput -->
+          <path d="M10 46C10 42 15 40 24 40H48C53 40 57 42 58 46C59 49 56 52 51 52H14C10 52 8 49 10 46Z" fill="#a3e635"/>
+          <!-- Antena -->
+          <path d="M49 41L53 31" stroke="#a3e635" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M53 42L58 33" stroke="#a3e635" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="53" cy="30" r="2.5" fill="#fef08a"/>
+          <circle cx="58" cy="32" r="2.5" fill="#fef08a"/>
+          <!-- Mata & Senyum -->
+          <circle cx="52" cy="45" r="1.5" fill="#1e293b"/>
+          <path d="M51 48.5C52.5 49.5 54 49.5 55 48.5" stroke="#1e293b" stroke-width="1.5" stroke-linecap="round"/>
+          <!-- Cangkang Siput -->
+          <circle cx="29" cy="31" r="15" fill="#fb923c" stroke="#ea580c" stroke-width="2"/>
+          <path d="M29 22C34 22 38 26 38 31C38 36 34 40 29 40C24 40 20 36 20 31C20 27.5 22.8 24.5 26.5 24.5C29.5 24.5 32 27 32 30C32 32.5 30 34.5 27.5 34.5" stroke="#fef3c7" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-bold text-sm sm:text-base text-white tracking-tight">Snail Emmet Studio</h1>
+            <span class="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">VS Code Edition</span>
+          </div>
+          <p class="text-[11px] text-vscode-muted hidden md:block">Ketik pelan tapi pasti seperti siput, hasilkan HTML secepat kilat!</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tengah: Navigasi Mode Utama -->
+    <nav class="flex items-center bg-[#1e1e1e] p-1 rounded-xl border border-vscode-border w-full sm:w-auto justify-center">
+      <button onclick="switchTab('sandbox')" id="tab-btn-sandbox" class="tab-btn flex-1 sm:flex-initial flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all bg-vscode-accent text-white shadow">
+        <i class="fa-solid fa-code"></i>
+        <span>Sandbox</span>
+      </button>
+      <button onclick="switchTab('race')" id="tab-btn-race" class="tab-btn flex-1 sm:flex-initial flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all text-vscode-muted hover:text-white">
+        <i class="fa-solid fa-flag-checkered text-amber-400"></i>
+        <span>Balap Siput</span>
+        <span id="nav-badge-level" class="text-[10px] font-mono bg-amber-500/20 text-amber-300 px-1.5 py-0.2 rounded-full">Lv.1</span>
+      </button>
+      <button onclick="switchTab('cheatsheet')" id="tab-btn-cheatsheet" class="tab-btn flex-1 sm:flex-initial flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all text-vscode-muted hover:text-white">
+        <i class="fa-solid fa-book-open text-lime-400"></i>
+        <span>Cheat Sheet</span>
+      </button>
+    </nav>
+
+    <!-- Kanan: Status XP & Skor Siput -->
+    <div class="hidden lg:flex items-center gap-3 bg-[#1e1e1e] px-3.5 py-1.5 rounded-xl border border-vscode-border">
+      <div class="text-right">
+        <div class="text-[11px] text-vscode-muted">Skor Siput</div>
+        <div class="text-sm font-bold text-lime-400 font-mono"><span id="header-xp">0</span> XP</div>
+      </div>
+      <div class="h-7 w-[1px] bg-vscode-border"></div>
+      <div class="text-right">
+        <div class="text-[11px] text-vscode-muted">Tantangan Selesai</div>
+        <div class="text-sm font-bold text-amber-400 font-mono"><span id="header-solved">0</span>/<span id="header-total">8</span></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Lintasan Kemajuan Siput Global (Selalu terlihat di atas konten) -->
+  <section class="bg-[#232325] border-b border-vscode-border px-4 py-3">
+    <div class="max-w-7xl mx-auto">
+      <div class="flex items-center justify-between text-xs mb-1.5">
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-lime-500/20 text-lime-400 text-[11px]">
+            <i class="fa-solid fa-route"></i>
+          </span>
+          <span class="font-semibold text-gray-200">Lintasan Ekspedisi Siput Emmet</span>
+          <span id="snail-rank-title" class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-medium">Siput Pemula</span>
+        </div>
+        <div class="font-mono text-vscode-muted">
+          Kemajuan: <span id="track-percent" class="text-lime-400 font-bold">0%</span>
+        </div>
+      </div>
+
+      <!-- Track Bar -->
+      <div class="relative h-9 bg-[#18181a] rounded-xl border border-vscode-border overflow-hidden flex items-center px-3">
+        <!-- Garis Lintasan Putus-Putus -->
+        <div class="w-full border-b-2 border-dashed border-gray-700/80 relative">
+          <!-- Jejak Lendir Berkilau -->
+          <div id="snail-slime-trail" class="slime-trail absolute left-0 -top-[2px] h-[4px] bg-gradient-to-r from-emerald-500/30 via-lime-400/70 to-lime-300 rounded-full transition-all duration-700" style="width: 4%;"></div>
+        </div>
+
+        <!-- Karakter Siput Bergerak -->
+        <div id="snail-racer" class="absolute left-2 transition-all duration-700 ease-out flex items-center gap-1 z-10" style="left: calc(2% + 0px);">
+          <div class="bg-lime-500/20 backdrop-blur-sm border border-lime-400/40 px-2 py-0.5 rounded-full flex items-center gap-1.5 shadow-lg">
+            <span class="text-base leading-none select-none" role="img" aria-label="Siput">🐌</span>
+            <span id="snail-speech" class="text-[10px] font-mono text-lime-200 hidden sm:inline">Ayo ngoding!</span>
+          </div>
+        </div>
+
+        <!-- Bendera Finis -->
+        <div class="absolute right-3 flex items-center gap-1 text-amber-400 font-bold text-xs bg-[#18181a] pl-2">
+          <i class="fa-solid fa-flag-checkered text-sm"></i>
+          <span class="hidden sm:inline font-mono">FINIS</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Konten Utama -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6">
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: LIVE EMMET SANDBOX / PLAYGROUND                                -->
+    <!-- ===================================================================== -->
+    <div id="view-sandbox" class="space-y-5 animate-pop">
+      <!-- Bar Input Singkatan Emmet -->
+      <div class="bg-vscode-sidebar border border-vscode-border rounded-2xl p-4 sm:p-5 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <label for="emmet-input" class="flex items-center gap-2 text-sm font-semibold text-white">
+            <span class="w-2.5 h-2.5 rounded-full bg-lime-400"></span>
+            <span>Ketik Singkatan Emmet VS Code:</span>
+          </label>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-xs text-vscode-muted mr-1">Contoh cepat:</span>
+            <button onclick="setSandboxSample('!')" class="text-xs font-mono px-2.5 py-1 rounded-lg bg-[#1e1e1e] hover:bg-vscode-accent/20 hover:text-sky-300 border border-vscode-border transition">!</button>
+            <button onclick="setSandboxSample('ul.nav>li.nav-item$*3>a{Menu $}')" class="text-xs font-mono px-2.5 py-1 rounded-lg bg-[#1e1e1e] hover:bg-vscode-accent/20 hover:text-sky-300 border border-vscode-border transition">ul.nav&gt;li*3</button>
+            <button onclick="setSandboxSample('div.card>img[src=snail.png alt=Siput]+div.body>h3{Judul Kartu}+p{Deskripsi singkat}+button.btn{Baca}')" class="text-xs font-mono px-2.5 py-1 rounded-lg bg-[#1e1e1e] hover:bg-vscode-accent/20 hover:text-sky-300 border border-vscode-border transition">Card UI</button>
+            <button onclick="setSandboxSample('table>thead>tr>th*3{Kolom $}^tbody>tr*2>td*3{Data}')" class="text-xs font-mono px-2.5 py-1 rounded-lg bg-[#1e1e1e] hover:bg-vscode-accent/20 hover:text-sky-300 border border-vscode-border transition">Tabel (^)</button>
+          </div>
+        </div>
+
+        <div class="relative flex flex-col sm:flex-row gap-2.5">
+          <div class="relative flex-1">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-lime-400 font-mono font-bold text-sm select-none">&gt;_</span>
+            <input
+              type="text"
+              id="emmet-input"
+              value="div.snail-card#hero>h2.title{Halo, Dunia Siput!}+p.desc{Belajar Emmet itu cepat dan menyenangkan.}+ul.list>li.item$*3>a[href=#]{Langkah $}"
+              placeholder="Contoh: ul>li.item$*3>a{Menu $}"
+              autocomplete="off"
+              spellcheck="false"
+              class="w-full bg-[#18181a] text-lime-300 font-mono text-sm sm:text-base pl-10 pr-10 py-3.5 rounded-xl border border-vscode-border focus:outline-none focus:border-lime-400 focus:ring-2 focus:ring-lime-400/20 transition"
+            />
+            <button onclick="clearSandbox()" title="Bersihkan Input" class="absolute right-3 top-1/2 -translate-y-1/2 text-vscode-muted hover:text-white p-1.5 rounded-lg transition">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+          <button onclick="copyGeneratedHTML()" class="flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white font-semibold text-sm transition shadow-lg shadow-emerald-900/30 shrink-0">
+            <i class="fa-regular fa-copy"></i>
+            <span>Salin HTML</span>
+          </button>
+        </div>
+
+        <!-- Status Parser -->
+        <div id="sandbox-status" class="mt-2.5 flex items-center justify-between text-xs text-vscode-muted">
+          <div class="flex items-center gap-2">
+            <i class="fa-solid fa-circle-check text-emerald-400"></i>
+            <span>Parser siap. Mendukung <code class="text-gray-300">&gt;</code>, <code class="text-gray-300">+</code>, <code class="text-gray-300">^</code>, <code class="text-gray-300">*</code>, <code class="text-gray-300">$</code>, <code class="text-gray-300">$$</code>, <code class="text-gray-300">$@3</code>, <code class="text-gray-300">#id</code>, <code class="text-gray-300">.class</code>, <code class="text-gray-300">[attr=val]</code>, <code class="text-gray-300">{teks}</code>, dan <code class="text-gray-300">!</code>.</span>
+          </div>
+          <span id="sandbox-stats" class="font-mono hidden sm:inline">0 baris</span>
+        </div>
+      </div>
+
+      <!-- Dual Panel: Output Kode HTML & Live Preview -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Panel Kiri: Output HTML Terformat -->
+        <div class="bg-vscode-sidebar border border-vscode-border rounded-2xl overflow-hidden flex flex-col shadow-xl min-h-[380px]">
+          <div class="bg-[#2d2d2d] px-4 py-2.5 border-b border-vscode-border flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <i class="fa-brands fa-html5 text-orange-500 text-base"></i>
+              <span class="font-mono text-xs font-semibold text-gray-200">index.html</span>
+              <span class="text-[10px] px-2 py-0.5 rounded bg-[#1e1e1e] text-vscode-muted font-mono">Output Emmet</span>
+            </div>
+            <button onclick="copyGeneratedHTML()" class="text-xs text-vscode-muted hover:text-white flex items-center gap-1.5 px-2.5 py-1 rounded-lg hover:bg-white/5 transition">
+              <i class="fa-regular fa-copy"></i>
+              <span>Copy</span>
+            </button>
+          </div>
+          <div class="p-4 flex-1 overflow-auto bg-[#1e1e1e] font-mono text-xs sm:text-sm leading-relaxed">
+            <pre id="html-output-highlighted" class="whitespace-pre-wrap break-words"></pre>
+          </div>
+        </div>
+
+        <!-- Panel Kanan: Live Render Preview -->
+        <div class="bg-vscode-sidebar border border-vscode-border rounded-2xl overflow-hidden flex flex-col shadow-xl min-h-[380px]">
+          <div class="bg-[#2d2d2d] px-4 py-2.5 border-b border-vscode-border flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <i class="fa-solid fa-eye text-sky-400 text-sm"></i>
+              <span class="text-xs font-semibold text-gray-200">Live Preview Browser</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="togglePreviewTheme()" id="preview-theme-btn" class="text-xs px-2.5 py-1 rounded-lg bg-[#1e1e1e] hover:bg-white/10 text-gray-300 border border-vscode-border transition flex items-center gap-1.5">
+                <i class="fa-solid fa-sun text-amber-400"></i>
+                <span>Mode Terang</span>
+              </button>
+            </div>
+          </div>
+          <div class="flex-1 bg-white relative">
+            <iframe id="live-preview-frame" title="Live HTML Preview" class="w-full h-full min-h-[340px] border-0"></iframe>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: MODE TANTANGAN INTERAKTIF (BALAP SIPUT / SNAIL RACE)           -->
+    <!-- ===================================================================== -->
+    <div id="view-race" class="hidden space-y-5 animate-pop">
+      <!-- Pemilih Level Tantangan -->
+      <div class="bg-vscode-sidebar border border-vscode-border rounded-2xl p-4 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-trophy text-amber-400"></i>
+              <span>Arena Tantangan Balap Siput</span>
+            </h2>
+            <p class="text-xs text-vscode-muted">Selesaikan setiap level dengan mengetikkan singkatan Emmet yang menghasilkan struktur HTML target.</p>
+          </div>
+          <button onclick="resetProgress()" class="text-xs px-3 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-300 border border-red-500/30 transition">
+            <i class="fa-solid fa-rotate-left mr-1"></i> Reset Progres
+          </button>
+        </div>
+
+        <!-- Pill Daftar Level -->
+        <div id="level-pills" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- Kartu Soal Tantangan Aktif -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Kolom Kiri: Instruksi & Target HTML -->
+        <div class="lg:col-span-6 bg-vscode-sidebar border border-vscode-border rounded-2xl p-5 flex flex-col justify-between shadow-xl space-y-4">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span id="challenge-badge" class="text-xs font-mono font-semibold px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/30">Level 1 • Pemula</span>
+              <span id="challenge-xp-reward" class="text-xs font-mono text-lime-400 font-bold">+100 XP</span>
+            </div>
+
+            <h3 id="challenge-title" class="text-lg sm:text-xl font-bold text-white">Judul Tantangan</h3>
+            <p id="challenge-desc" class="text-sm text-gray-300 leading-relaxed">Deskripsi tantangan akan tampil di sini.</p>
+
+            <!-- Kotak Petunjuk (Hint) -->
+            <div class="bg-[#18181a] border border-vscode-border rounded-xl p-3">
+              <button onclick="toggleChallengeHint()" class="w-full flex items-center justify-between text-xs font-semibold text-sky-400 hover:text-sky-300">
+                <span><i class="fa-regular fa-lightbulb mr-1.5"></i>Butuh Petunjuk Siput?</span>
+                <span id="hint-toggle-text">Tampilkan</span>
+              </button>
+              <p id="challenge-hint" class="hidden mt-2 text-xs text-gray-400 font-mono bg-[#222225] p-2.5 rounded-lg border border-vscode-border"></p>
+            </div>
+          </div>
+
+          <!-- Target HTML yang Harus Dicapai -->
+          <div>
+            <div class="text-xs font-semibold text-gray-300 mb-2 flex items-center justify-between">
+              <span><i class="fa-solid fa-bullseye text-rose-400 mr-1.5"></i>Target Struktur HTML:</span>
+              <span class="text-[11px] text-vscode-muted">Cocokkan tag, atribut & teks</span>
+            </div>
+            <pre id="challenge-target-html" class="bg-[#141416] border border-vscode-border rounded-xl p-3.5 font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed"></pre>
+          </div>
+        </div>
+
+        <!-- Kolom Kanan: Area Jawaban Pengguna & Hasil Real-time -->
+        <div class="lg:col-span-6 bg-vscode-sidebar border border-vscode-border rounded-2xl p-5 flex flex-col justify-between shadow-xl space-y-4">
+          <div class="space-y-3">
+            <label for="challenge-input" class="block text-sm font-semibold text-white">
+              <i class="fa-solid fa-keyboard text-lime-400 mr-1.5"></i>Jawaban Singkatan Emmet Kamu:
+            </label>
+
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input
+                type="text"
+                id="challenge-input"
+                placeholder="Ketik kode Emmet di sini lalu tekan Enter..."
+                autocomplete="off"
+                spellcheck="false"
+                class="flex-1 bg-[#141416] text-lime-300 font-mono text-sm sm:text-base px-4 py-3 rounded-xl border border-vscode-border focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 transition"
+              />
+              <button onclick="checkChallengeAnswer()" class="px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-[0.98] text-gray-950 font-bold text-sm transition shadow-lg shadow-amber-900/30 shrink-0">
+                <i class="fa-solid fa-play mr-1.5"></i>Jalankan Siput!
+              </button>
+            </div>
+
+            <!-- Feedback Hasil Validasi -->
+            <div id="challenge-feedback" class="hidden rounded-xl p-3.5 text-sm border"></div>
+          </div>
+
+          <!-- Output Live dari Ketikan Jawaban Pengguna -->
+          <div class="flex-1 flex flex-col">
+            <div class="text-xs font-semibold text-gray-300 mb-2 flex items-center justify-between">
+              <span><i class="fa-solid fa-code-compare text-emerald-400 mr-1.5"></i>Hasil HTML dari Ketikanmu Saat Ini:</span>
+              <span id="live-match-indicator" class="text-[11px] font-mono text-vscode-muted">Menunggu input...</span>
+            </div>
+            <pre id="challenge-user-output" class="flex-1 min-h-[170px] bg-[#141416] border border-vscode-border rounded-xl p-3.5 font-mono text-xs sm:text-sm overflow-auto leading-relaxed text-gray-400"></pre>
+          </div>
+
+          <!-- Navigasi Level Sebelumnya / Selanjutnya -->
+          <div class="flex items-center justify-between pt-2 border-t border-vscode-border">
+            <button onclick="prevChallenge()" id="btn-prev-level" class="px-3.5 py-2 rounded-xl bg-[#1e1e1e] hover:bg-white/10 text-xs font-medium text-gray-300 border border-vscode-border transition disabled:opacity-40">
+              <i class="fa-solid fa-arrow-left mr-1.5"></i>Level Sebelumnya
+            </button>
+            <button onclick="nextChallenge()" id="btn-next-level" class="px-4 py-2 rounded-xl bg-vscode-accent hover:bg-sky-500 text-xs font-semibold text-white transition">
+              Level Berikutnya<i class="fa-solid fa-arrow-right ml-1.5"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: CHEAT SHEET EMMET INTERAKTIF                                   -->
+    <!-- ===================================================================== -->
+    <div id="view-cheatsheet" class="hidden space-y-5 animate-pop">
+      <div class="bg-vscode-sidebar border border-vscode-border rounded-2xl p-5 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-book-bookmark text-lime-400"></i>
+            <span>Kamus & Cheat Sheet Emmet VS Code</span>
+          </h2>
+          <p class="text-xs sm:text-sm text-vscode-muted mt-1">Klik tombol <strong class="text-lime-300">"Coba di Editor"</strong> pada operator mana saja untuk langsung mengujinya di Sandbox.</p>
+        </div>
+        <div class="relative w-full sm:w-64">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-vscode-muted text-xs"></i>
+          <input type="text" id="cheatsheet-search" oninput="renderCheatSheet()" placeholder="Cari operator atau fungsi..." class="w-full bg-[#18181a] text-sm text-white pl-9 pr-3 py-2 rounded-xl border border-vscode-border focus:outline-none focus:border-lime-400" />
+        </div>
+      </div>
+
+      <!-- Grid Kartu Cheat Sheet -->
+      <div id="cheatsheet-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-vscode-border bg-[#232325] py-4 px-4 mt-8">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-vscode-muted">
+      <div class="flex items-center gap-2">
+        <span>🐌</span>
+        <span><strong class="text-gray-300">Snail Emmet Studio</strong> — Belajar Produktivitas HTML VS Code dengan Menyenangkan.</span>
+      </div>
+      <div class="font-mono text-[11px]">
+        Tips: Di VS Code asli, tekan <kbd class="px-1.5 py-0.5 bg-[#18181a] border border-vscode-border rounded text-gray-300">Tab</kbd> atau <kbd class="px-1.5 py-0.5 bg-[#18181a] border border-vscode-border rounded text-gray-300">Enter</kbd> setelah mengetik Emmet!
+      </div>
+    </div>
+  </footer>
+
+  <!-- ======================================================================= -->
+  <!-- JAVASCRIPT: PARSER EMMET, GAME LOGIC & INTERAKSI                        -->
+  <!-- ======================================================================= -->
+  <script>
+    /**
+     * =========================================================================
+     * 1. ENGINE PARSER EMMET LENGKAP (BUILT-IN)
+     * Mendukung:
+     * - ! (HTML5 Boilerplate)
+     * - Tag standar & implicit tag (misal: .box -> div.box, ul>.item -> ul>li.item)
+     * - ID (#id) dan Multiple Classes (.class1.class2)
+     * - Child (>), Sibling (+), Climb-up (^, ^^, dst.)
+     * - Grouping dengan tanda kurung: (header>h1)+(main>p)
+     * - Multiplication (*N)
+     * - Numbering ($, $$, $$$, $@3, $@-1) pada tag, id, class, attribute, maupun teks
+     * - Text content ({Teks di sini})
+     * - Custom Attributes ([attr=val attr2="val 2" disabled])
+     * =========================================================================
+     */
+
+    const VOID_TAGS = new Set([
+      'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input',
+      'link', 'meta', 'param', 'source', 'track', 'wbr'
+    ]);
+
+    const HTML5_BOILERPLATE = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+</head>
+<body>
+  
+</body>
+</html>`;
+
+    /**
+     * Mengganti pola penomoran Emmet ($, $$, $@3, $@-) dengan angka sesuai indeks iterasi
+     */
+    function applyNumbering(str, index, total) {
+      if (!str || !str.includes('$')) return str;
+      // Regex menangkap: ($+)(?:@(-?\d+))?
+      return str.replace(/(\$+)(?:@(-?\d+))?/g, (_, dollars, startStr) => {
+        const padLength = dollars.length;
+        let num;
+        if (startStr !== undefined) {
+          if (startStr === '-') {
+            // Urutan terbalik mulai dari total ke 1
+            num = total - index;
+          } else {
+            const startNum = parseInt(startStr, 10);
+            if (startStr.startsWith('-')) {
+              // $@-N -> hitung mundur dari N
+              const absStart = Math.abs(startNum);
+              num = absStart - index;
+            } else {
+              // $@N -> mulai dari N
+              num = startNum + index;
+            }
+          }
+        } else {
+          num = index + 1;
+        }
+        const isNeg = num < 0;
+        const absStr = String(Math.abs(num)).padStart(padLength, '0');
+        return isNeg ? '-' + absStr : absStr;
+      });
+    }
+
+    /**
+     * Menentukan tag default implisit berdasarkan parent tag jika nama tag dikosongkan (misal .item di dalam ul -> li.item)
+     */
+    function resolveImplicitTag(parentTag) {
+      const map = {
+        ul: 'li',
+        ol: 'li',
+        dl: 'dt',
+        table: 'tr',
+        thead: 'tr',
+        tbody: 'tr',
+        tfoot: 'tr',
+        tr: 'td',
+        select: 'option',
+        optgroup: 'option',
+        p: 'span',
+        span: 'span',
+        a: 'span',
+        button: 'span',
+        h1: 'span', h2: 'span', h3: 'span', h4: 'span', h5: 'span', h6: 'span'
+      };
+      return map[parentTag] || 'div';
+    }
+
+    /**
+     * Mem-parse satu token elemen tunggal, misal: div#main.card.active[data-id=1]{Halo}
+     */
+    function parseSingleElement(token, parentTag = '') {
+      let rest = token.trim();
+      let text = '';
+      let attrs = [];
+      let id = '';
+      let classes = [];
+      let tag = '';
+
+      // 1. Ekstrak Text { ... }
+      const textMatch = rest.match(/\{([^{}]*)\}/);
+      if (textMatch) {
+        text = textMatch[1];
+        rest = rest.replace(textMatch[0], '');
+      }
+
+      // 2. Ekstrak Attributes [ ... ]
+      const attrRegex = /\[([^\[\]]*)\]/g;
+      let attrMatch;
+      while ((attrMatch = attrRegex.exec(rest)) !== null) {
+        const rawAttrStr = attrMatch[1].trim();
+        if (rawAttrStr) {
+          // Pisahkan atribut berdasarkan spasi di luar tanda kutip
+          const parts = rawAttrStr.match(/(?:[^\s"']+|"[^"]*"|'[^']*')+/g) || [];
+          parts.forEach(part => {
+            const eqIdx = part.indexOf('=');
+            if (eqIdx === -1) {
+              attrs.push({ name: part, value: '' });
+            } else {
+              const name = part.slice(0, eqIdx);
+              let val = part.slice(eqIdx + 1);
+              if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+                val = val.slice(1, -1);
+              }
+              attrs.push({ name, value: val });
+            }
+          });
+        }
+      }
+      rest = rest.replace(attrRegex, '');
+
+      // 3. Ekstrak Tag, ID (#), dan Classes (.)
+      // Tag berada di awal sebelum # atau .
+      const tagMatch = rest.match(/^[a-zA-Z0-9:-]+/);
+      if (tagMatch) {
+        tag = tagMatch[0].toLowerCase();
+        rest = rest.slice(tagMatch[0].length);
+      } else {
+        tag = resolveImplicitTag(parentTag);
+      }
+
+      // Ambil semua #id dan .class
+      const idClassRegex = /([#.])([^#.]+)/g;
+      let icMatch;
+      while ((icMatch = idClassRegex.exec(rest)) !== null) {
+        if (icMatch[1] === '#') {
+          id = icMatch[2];
+        } else if (icMatch[1] === '.') {
+          classes.push(icMatch[2]);
+        }
+      }
+
+      // Atribut default pintar ala VS Code Emmet untuk tag tertentu
+      if (tag === 'a' && !attrs.some(a => a.name === 'href')) {
+        attrs.unshift({ name: 'href', value: '' });
+      } else if (tag === 'img') {
+        if (!attrs.some(a => a.name === 'src')) attrs.unshift({ name: 'src', value: '' });
+        if (!attrs.some(a => a.name === 'alt')) attrs.push({ name: 'alt', value: '' });
+      } else if (tag === 'input' && !attrs.some(a => a.name === 'type')) {
+        attrs.unshift({ name: 'type', value: 'text' });
+      } else if (tag === 'form' && !attrs.some(a => a.name === 'action')) {
+        attrs.unshift({ name: 'action', value: '' });
+      } else if (tag === 'link' && !attrs.some(a => a.name === 'rel')) {
+        attrs.unshift({ name: 'rel', value: 'stylesheet' });
+        if (!attrs.some(a => a.name === 'href')) attrs.push({ name: 'href', value: '' });
+      }
+
+      return { tag, id, classes, attrs, text, children: [] };
+    }
+
+    /**
+     * Memecah ekspresi Emmet menjadi token terstruktur dengan memperhatikan kurung (), [], {}
+     */
+    function tokenizeEmmet(expr) {
+      const tokens = [];
+      let current = '';
+      let depthParen = 0;
+      let depthBracket = 0;
+      let depthBrace = 0;
+
+      for (let i = 0; i < expr.length; i++) {
+        const ch = expr[i];
+
+        if (ch === '(' && depthBracket === 0 && depthBrace === 0) {
+          if (depthParen === 0 && current.trim()) {
+            tokens.push({ type: 'node', value: current.trim() });
+            current = '';
+          }
+          depthParen++;
+          current += ch;
+          continue;
+        }
+        if (ch === ')' && depthBracket === 0 && depthBrace === 0) {
+          depthParen--;
+          current += ch;
+          if (depthParen === 0) {
+            // Cek apakah ada pengali *N tepat setelah kurung tutup
+            let multMatch = expr.slice(i + 1).match(/^\*(\d+)/);
+            let mult = 1;
+            if (multMatch) {
+              mult = parseInt(multMatch[1], 10);
+              i += multMatch[0].length;
+            }
+            tokens.push({ type: 'group', value: current.slice(1, -1), mult });
+            current = '';
+          }
+          continue;
+        }
+
+        if (ch === '[' && depthBrace === 0) depthBracket++;
+        if (ch === ']' && depthBrace === 0) depthBracket--;
+        if (ch === '{' && depthBracket === 0) depthBrace++;
+        if (ch === '}' && depthBracket === 0) depthBrace--;
+
+        if (depthParen === 0 && depthBracket === 0 && depthBrace === 0) {
+          if (ch === '>' || ch === '+') {
+            if (current.trim()) {
+              tokens.push({ type: 'node', value: current.trim() });
+              current = '';
+            }
+            tokens.push({ type: 'op', value: ch });
+            continue;
+          }
+          if (ch === '^') {
+            if (current.trim()) {
+              tokens.push({ type: 'node', value: current.trim() });
+              current = '';
+            }
+            // Hitung jumlah ^ berurutan
+            let climbCount = 1;
+            while (expr[i + 1] === '^') {
+              climbCount++;
+              i++;
+            }
+            tokens.push({ type: 'climb', count: climbCount });
+            continue;
+          }
+        }
+
+        current += ch;
+      }
+
+      if (current.trim()) {
+        tokens.push({ type: 'node', value: current.trim() });
+      }
+      return tokens;
+    }
+
+    /**
+     * Membangun pohon AST dari ekspresi Emmet
+     */
+    function buildEmmetTree(expr, parentTag = '') {
+      const tokens = tokenizeEmmet(expr);
+      const root = { tag: '__root__', children: [] };
+      const stack = [root]; // Menyimpan jalur parent aktif
+      let lastAddedNodes = [root];
+      let nextRelation = 'child'; // 'child' | 'sibling'
+
+      for (let t = 0; t < tokens.length; t++) {
+        const tok = tokens[t];
+
+        if (tok.type === 'op') {
+          nextRelation = tok.value === '>' ? 'child' : 'sibling';
+          continue;
+        }
+
+        if (tok.type === 'climb') {
+          // Naik ke atas pohon sesuai jumlah ^
+          for (let c = 0; c < tok.count; c++) {
+            if (stack.length > 1) {
+              stack.pop();
+            }
+          }
+          nextRelation = 'sibling';
+          continue;
+        }
+
+        // Tentukan parent tempat node baru akan disisipkan
+        let targetParent;
+        if (nextRelation === 'child') {
+          targetParent = lastAddedNodes[lastAddedNodes.length - 1] || root;
+          if (targetParent !== root && stack[stack.length - 1] !== targetParent) {
+            stack.push(targetParent);
+          }
+        } else {
+          // Sibling: saudara dari node terakhir, berada di bawah stack.top
+          targetParent = stack[stack.length - 1] || root;
+        }
+
+        const effectiveParentTag = targetParent.tag === '__root__' ? parentTag : targetParent.tag;
+
+        if (tok.type === 'group') {
+          const createdGroupNodes = [];
+          const count = Math.min(tok.mult || 1, 50); // Batasi maks 50 agar aman
+          for (let i = 0; i < count; i++) {
+            const subTree = buildEmmetTree(tok.value, effectiveParentTag);
+            subTree.forEach(node => {
+              applyNumberingRecursive(node, i, count);
+              targetParent.children.push(node);
+              createdGroupNodes.push(node);
+            });
+          }
+          lastAddedNodes = createdGroupNodes;
+          nextRelation = 'sibling';
+        } else if (tok.type === 'node') {
+          // Cek pengali *N di luar {} dan []
+          let rawVal = tok.value;
+          let mult = 1;
+          const multMatch = rawVal.match(/\*(\d+)(?![^\[\]]*\])(?![^{}]*\})$/);
+          if (multMatch) {
+            mult = Math.min(parseInt(multMatch[1], 10), 50);
+            rawVal = rawVal.slice(0, multMatch.index) + rawVal.slice(multMatch.index + multMatch[0].length);
+          }
+
+          const createdNodes = [];
+          for (let i = 0; i < mult; i++) {
+            const el = parseSingleElement(rawVal, effectiveParentTag);
+            // Terapkan penomoran $
+            el.tag = applyNumbering(el.tag, i, mult);
+            el.id = applyNumbering(el.id, i, mult);
+            el.classes = el.classes.map(c => applyNumbering(c, i, mult));
+            el.text = applyNumbering(el.text, i, mult);
+            el.attrs = el.attrs.map(a => ({
+              name: applyNumbering(a.name, i, mult),
+              value: applyNumbering(a.value, i, mult)
+            }));
+
+            targetParent.children.push(el);
+            createdNodes.push(el);
+          }
+          lastAddedNodes = createdNodes;
+          nextRelation = 'sibling';
+        }
+      }
+
+      return root.children;
+    }
+
+    function applyNumberingRecursive(node, index, total) {
+      node.tag = applyNumbering(node.tag, index, total);
+      node.id = applyNumbering(node.id, index, total);
+      node.classes = node.classes.map(c => applyNumbering(c, index, total));
+      node.text = applyNumbering(node.text, index, total);
+      node.attrs = node.attrs.map(a => ({
+        name: applyNumbering(a.name, index, total),
+        value: applyNumbering(a.value, index, total)
+      }));
+      if (node.children) {
+        node.children.forEach(child => applyNumberingRecursive(child, index, total));
+      }
+    }
+
+    /**
+     * Merender AST node menjadi string HTML terformat rapi (indentasi 2 spasi)
+     */
+    function renderNodesToHTML(nodes, indentLevel = 0) {
+      const indent = '  '.repeat(indentLevel);
+      return nodes.map(node => {
+        let attrStr = '';
+        if (node.id) {
+          attrStr += ` id="${escapeAttr(node.id)}"`;
+        }
+        if (node.classes.length > 0) {
+          attrStr += ` class="${escapeAttr(node.classes.join(' '))}"`;
+        }
+        node.attrs.forEach(a => {
+          attrStr += ` ${escapeAttr(a.name)}="${escapeAttr(a.value)}"`;
+        });
+
+        if (VOID_TAGS.has(node.tag)) {
+          return `${indent}<${node.tag}${attrStr}>`;
+        }
+
+        const hasChildren = node.children && node.children.length > 0;
+        const safeText = escapeHTML(node.text);
+
+        if (!hasChildren) {
+          return `${indent}<${node.tag}${attrStr}>${safeText}</${node.tag}>`;
+        }
+
+        const innerLines = [];
+        if (safeText) {
+          innerLines.push(`${'  '.repeat(indentLevel + 1)}${safeText}`);
+        }
+        innerLines.push(renderNodesToHTML(node.children, indentLevel + 1));
+
+        return `${indent}<${node.tag}${attrStr}>\n${innerLines.join('\n')}\n${indent}</${node.tag}>`;
+      }).join('\n');
+    }
+
+    /**
+     * Fungsi utama konversi ekspresi Emmet ke HTML
+     */
+    function expandEmmet(abbreviation) {
+      const clean = (abbreviation || '').trim();
+      if (!clean) return '';
+      if (clean === '!' || clean === 'html:5') {
+        return HTML5_BOILERPLATE;
+      }
+      try {
+        const tree = buildEmmetTree(clean);
+        return renderNodesToHTML(tree, 0);
+      } catch (err) {
+        return `<!-- Kesalahan sintaks Emmet: ${err.message} -->`;
+      }
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function escapeAttr(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /**
+     * Syntax Highlighter sederhana untuk kode HTML ala VS Code Dark+
+     */
+    function highlightHTML(code) {
+      if (!code) return '<span class="text-vscode-muted italic">// Ketik singkatan Emmet di atas untuk melihat hasil HTML...</span>';
+      const escaped = escapeHTML(code);
+      return escaped
+        // DOCTYPE
+        .replace(/(&lt;!DOCTYPE html&gt;)/gi, '<span class="hl-doctype">$1</span>')
+        // Tag pembuka & penutup beserta atribut
+        .replace(/(&lt;\/?)([a-zA-Z0-9-]+)(.*?)(\/?&gt;)/g, (_, open, tag, attrs, close) => {
+          const coloredAttrs = attrs.replace(/([a-zA-Z0-9:-]+)(=)(&quot;.*?&quot;)/g,
+            '<span class="hl-attr">$1</span><span class="hl-bracket">$2</span><span class="hl-val">$3</span>'
+          );
+          return `<span class="hl-bracket">${open}</span><span class="hl-tag">${tag}</span>${coloredAttrs}<span class="hl-bracket">${close}</span>`;
+        });
+    }
+
+    /**
+     * =========================================================================
+     * 2. DATA TANTANGAN BALAP SIPUT (8 LEVEL BERTAHAP)
+     * =========================================================================
+     */
+    const CHALLENGES = [
+      {
+        id: 1,
+        levelLabel: 'Level 1 • Pemula',
+        title: 'Kerangka Dasar HTML5 (!)',
+        desc: 'Setiap proyek web dimulai dengan dokumen HTML5 standar. Gunakan singkatan sakti satu karakter di VS Code untuk membuat boilerplate HTML5 lengkap!',
+        hint: 'Ketik tanda seru (!) saja lalu jalankan.',
+        xp: 100,
+        targetEmmet: '!',
+        targetHTML: HTML5_BOILERPLATE
+      },
+      {
+        id: 2,
+        levelLabel: 'Level 2 • Pemula',
+        title: 'Kontainer dengan ID dan Class',
+        desc: 'Buat elemen <div> yang memiliki id="app" serta dua class sekaligus yaitu "container" dan "dark-theme".',
+        hint: 'Gunakan tanda pagar (#) untuk ID dan titik (.) untuk setiap class: div#app.container.dark-theme (atau cukup #app.container.dark-theme).',
+        xp: 120,
+        targetEmmet: 'div#app.container.dark-theme',
+        targetHTML: expandEmmet('div#app.container.dark-theme')
+      },
+      {
+        id: 3,
+        levelLabel: 'Level 3 • Dasar',
+        title: 'Menu Navigasi Berurutan (> & *)',
+        desc: 'Buat sebuah daftar tidak berurut (<ul>) dengan class "menu" yang di dalamnya berisi 3 buah item list (<li>) dengan class "item".',
+        hint: 'Gunakan operator child (>) dan perkalian (*3): ul.menu>li.item*3',
+        xp: 150,
+        targetEmmet: 'ul.menu>li.item*3',
+        targetHTML: expandEmmet('ul.menu>li.item*3')
+      },
+      {
+        id: 4,
+        levelLabel: 'Level 4 • Menengah',
+        title: 'Penomoran Otomatis & Teks ($ & {})',
+        desc: 'Buat daftar berurut (<ol>) berisi 3 elemen <li> yang masing-masing memiliki tautan <a> dengan teks "Bab 1", "Bab 2", dan "Bab 3".',
+        hint: 'Gunakan kurung kurawal untuk teks dan simbol dolar ($) untuk nomor urut: ol>li*3>a{Bab $}',
+        xp: 180,
+        targetEmmet: 'ol>li*3>a{Bab $}',
+        targetHTML: expandEmmet('ol>li*3>a{Bab $}')
+      },
+      {
+        id: 5,
+        levelLabel: 'Level 5 • Menengah',
+        title: 'Kartu Artikel dengan Saudara (+)',
+        desc: 'Buat elemen <article> dengan class "post", yang di dalamnya berisi elemen bersaudara: <h2> dengan teks "Judul Berita" diikuti paragraf <p> dengan teks "Isi ringkasan".',
+        hint: 'Gunakan operator sibling (+) untuk elemen sejajar: article.post>h2{Judul Berita}+p{Isi ringkasan}',
+        xp: 200,
+        targetEmmet: 'article.post>h2{Judul Berita}+p{Isi ringkasan}',
+        targetHTML: expandEmmet('article.post>h2{Judul Berita}+p{Isi ringkasan}')
+      },
+      {
+        id: 6,
+        levelLabel: 'Level 6 • Menengah+',
+        title: 'Atribut Kustom pada Gambar ([])',
+        desc: 'Buat elemen <img> dengan atribut src="siput.png", alt="Maskot Siput", dan class "avatar".',
+        hint: 'Gunakan kurung siku untuk atribut kustom: img.avatar[src=siput.png alt="Maskot Siput"]',
+        xp: 220,
+        targetEmmet: 'img.avatar[src=siput.png alt="Maskot Siput"]',
+        targetHTML: expandEmmet('img.avatar[src=siput.png alt="Maskot Siput"]')
+      },
+      {
+        id: 7,
+        levelLabel: 'Level 7 • Mahir',
+        title: 'Navigasi Naik Tingkat (^)',
+        desc: 'Buat struktur <header> berisi <h1>{Snail Studio}, lalu naik satu tingkat (^) untuk membuat elemen saudara <main> yang berisi <p>{Selamat datang}.',
+        hint: 'Simbol ^ menaikkan posisi satu level ke atas: header>h1{Snail Studio}^main>p{Selamat datang}',
+        xp: 260,
+        targetEmmet: 'header>h1{Snail Studio}^main>p{Selamat datang}',
+        targetHTML: expandEmmet('header>h1{Snail Studio}^main>p{Selamat datang}')
+      },
+      {
+        id: 8,
+        levelLabel: 'Level 8 • Master Siput',
+        title: 'Form Login Lengkap',
+        desc: 'Buat <form> dengan class "login-form" dan action="/login" yang berisi: <input> bertipe "email" dengan placeholder="Email", diikuti <input> bertipe "password" dengan placeholder="Kata Sandi", lalu <button> bertipe "submit" bertuliskan "Masuk".',
+        hint: 'Gabungkan atribut [] dan sibling +: form.login-form[action=/login]>input[type=email placeholder=Email]+input[type=password placeholder="Kata Sandi"]+button[type=submit]{Masuk}',
+        xp: 350,
+        targetEmmet: 'form.login-form[action=/login]>input[type=email placeholder=Email]+input[type=password placeholder="Kata Sandi"]+button[type=submit]{Masuk}',
+        targetHTML: expandEmmet('form.login-form[action=/login]>input[type=email placeholder=Email]+input[type=password placeholder="Kata Sandi"]+button[type=submit]{Masuk}')
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * 3. DATA CHEAT SHEET EMMET INTERAKTIF
+     * =========================================================================
+     */
+    const CHEATSHEET_ITEMS = [
+      {
+        category: 'Dasar',
+        operator: '!',
+        title: 'HTML5 Boilerplate',
+        desc: 'Menghasilkan struktur lengkap dokumen HTML5 standar dalam sekejap.',
+        example: '!'
+      },
+      {
+        category: 'Selektor',
+        operator: '# & .',
+        title: 'ID dan Class',
+        desc: 'Menambahkan atribut id (#) dan satu atau beberapa class (.) pada elemen.',
+        example: 'section#hero.banner.shadow-lg'
+      },
+      {
+        category: 'Hierarki',
+        operator: '>',
+        title: 'Child (Elemen Anak)',
+        desc: 'Menempatkan elemen di sebelah kanan ke dalam elemen di sebelah kiri.',
+        example: 'nav>ul>li>a'
+      },
+      {
+        category: 'Hierarki',
+        operator: '+',
+        title: 'Sibling (Elemen Saudara)',
+        desc: 'Membuat dua atau lebih elemen secara sejajar pada tingkat yang sama.',
+        example: 'h1{Judul}+p{Paragraf pembuka}+hr'
+      },
+      {
+        category: 'Hierarki',
+        operator: '^',
+        title: 'Climb-up (Naik Tingkat)',
+        desc: 'Keluar satu level ke atas dari elemen anak saat ini. Bisa digabung (^^).',
+        example: 'div>p>span{Teks}^a{Tautan}'
+      },
+      {
+        category: 'Pengulangan',
+        operator: '*',
+        title: 'Multiplication (Perkalian)',
+        desc: 'Menggandakan elemen sebanyak angka yang ditentukan.',
+        example: 'ul.gallery>li.photo*4'
+      },
+      {
+        category: 'Penomoran',
+        operator: '$',
+        title: 'Item Numbering',
+        desc: 'Menyisipkan angka urut otomatis (1, 2, 3...). Gunakan $$ untuk 01, 02.',
+        example: 'ul>li.item$$*3{Produk $}'
+      },
+      {
+        category: 'Penomoran',
+        operator: '$@3',
+        title: 'Custom Start Number',
+        desc: 'Memulai penomoran otomatis dari angka tertentu (misal dari 3).',
+        example: 'ul>li.step$@3*3{Langkah $@3}'
+      },
+      {
+        category: 'Konten',
+        operator: '{}',
+        title: 'Text Content',
+        desc: 'Menambahkan teks langsung di dalam tag pembuka dan penutup elemen.',
+        example: 'button.btn-primary{Simpan Perubahan}'
+      },
+      {
+        category: 'Atribut',
+        operator: '[]',
+        title: 'Custom Attributes',
+        desc: 'Menambahkan atribut HTML apa saja seperti href, src, alt, type, atau data-*.',
+        example: 'a[href="https://example.com" target="_blank"]{Kunjungi Situs}'
+      },
+      {
+        category: 'Grup',
+        operator: '()',
+        title: 'Grouping (Pengelompokan)',
+        desc: 'Mengelompokkan sub-pohon Emmet yang kompleks sebelum digandakan atau digabung.',
+        example: '(header>h1{Logo})+(main>p{Konten Utama})'
+      },
+      {
+        category: 'Cerdas',
+        operator: '.class',
+        title: 'Implicit Tag Names',
+        desc: 'Menulis .class tanpa nama tag otomatis menjadi <div>, atau <li> di dalam <ul>.',
+        example: '.wrapper>ul>.list-item*2'
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * 4. STATE APLIKASI & PENYIMPANAN LOKAL
+     * =========================================================================
+     */
+    let state = {
+      activeTab: 'sandbox',
+      currentChallengeIdx: 0,
+      solvedIds: [],
+      xp: 0,
+      previewDark: false
+    };
+
+    // Muat progres dari localStorage jika tersedia
+    try {
+      const saved = localStorage.getItem('snail_emmet_state_v1');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        state.solvedIds = Array.isArray(parsed.solvedIds) ? parsed.solvedIds : [];
+        state.xp = typeof parsed.xp === 'number' ? parsed.xp : 0;
+        state.currentChallengeIdx = typeof parsed.currentChallengeIdx === 'number' ? parsed.currentChallengeIdx : 0;
+      }
+    } catch (e) {
+      // Abaikan jika storage diblokir
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem('snail_emmet_state_v1', JSON.stringify({
+          solvedIds: state.solvedIds,
+          xp: state.xp,
+          currentChallengeIdx: state.currentChallengeIdx
+        }));
+      } catch (e) {}
+    }
+
+    /**
+     * =========================================================================
+     * 5. FUNGSI UI, NOTIFIKASI TOAST & ANIMASI SIPUT
+     * =========================================================================
+     */
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-900/95 border-emerald-500/60 text-emerald-100',
+        info: 'bg-sky-900/95 border-sky-500/60 text-sky-100',
+        warning: 'bg-amber-900/95 border-amber-500/60 text-amber-100'
+      };
+      const icons = {
+        success: 'fa-circle-check text-lime-400',
+        info: 'fa-circle-info text-sky-400',
+        warning: 'fa-triangle-exclamation text-amber-400'
+      };
+
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-2xl text-xs sm:text-sm font-medium animate-pop ${colors[type] || colors.info}`;
+      toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${message}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        toast.style.transition = 'all 0.25s ease';
+        setTimeout(() => toast.remove(), 250);
+      }, 2800);
+    }
+
+    function updateGlobalProgressUI(speechText = null) {
+      const total = CHALLENGES.length;
+      const solvedCount = state.solvedIds.length;
+      const percent = Math.round((solvedCount / total) * 100);
+
+      document.getElementById('header-xp').textContent = state.xp;
+      document.getElementById('header-solved').textContent = solvedCount;
+      document.getElementById('header-total').textContent = total;
+      document.getElementById('track-percent').textContent = `${percent}%`;
+      document.getElementById('nav-badge-level').textContent = `Lv.${Math.min(solvedCount + 1, total)}`;
+
+      // Posisi siput di lintasan (dari 2% sampai 84%)
+      const trackPos = 2 + (percent * 0.82);
+      document.getElementById('snail-racer').style.left = `${trackPos}%`;
+      document.getElementById('snail-slime-trail').style.width = `${Math.max(4, trackPos + 3)}%`;
+
+      // Gelar Siput berdasarkan kemajuan
+      let rank = 'Siput Pemula';
+      if (percent >= 100) rank = '👑 Raja Siput Emmet!';
+      else if (percent >= 75) rank = '🚀 Siput Turbo';
+      else if (percent >= 50) rank = '⚡ Siput Gesit';
+      else if (percent >= 25) rank = '🌿 Siput Penjelajah';
+      document.getElementById('snail-rank-title').textContent = rank;
+
+      if (speechText) {
+        document.getElementById('snail-speech').textContent = speechText;
+      } else if (percent === 100) {
+        document.getElementById('snail-speech').textContent = 'Garis finis tercapai!';
+      }
+    }
+
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      ['sandbox', 'race', 'cheatsheet'].forEach(t => {
+        const view = document.getElementById(`view-${t}`);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (t === tabName) {
+          view.classList.remove('hidden');
+          btn.classList.add('bg-vscode-accent', 'text-white', 'shadow');
+          btn.classList.remove('text-vscode-muted');
+        } else {
+          view.classList.add('hidden');
+          btn.classList.remove('bg-vscode-accent', 'text-white', 'shadow');
+          btn.classList.add('text-vscode-muted');
+        }
+      });
+
+      if (tabName === 'race') {
+        renderChallengeUI();
+      } else if (tabName === 'cheatsheet') {
+        renderCheatSheet();
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 6. LOGIKA SANDBOX / PLAYGROUND
+     * =========================================================================
+     */
+    let currentGeneratedHTML = '';
+
+    function updateSandbox() {
+      const inputVal = document.getElementById('emmet-input').value;
+      const html = expandEmmet(inputVal);
+      currentGeneratedHTML = html;
+
+      document.getElementById('html-output-highlighted').innerHTML = highlightHTML(html);
+
+      const lineCount = html ? html.split('\n').length : 0;
+      document.getElementById('sandbox-stats').textContent = `${lineCount} baris HTML`;
+
+      // Render ke iframe Live Preview
+      const iframe = document.getElementById('live-preview-frame');
+      const bgStyle = state.previewDark
+        ? 'background:#121214; color:#f4f4f5;'
+        : 'background:#ffffff; color:#18181b;';
+
+      const previewDoc = html.includes('<!DOCTYPE html>')
+        ? html
+        : `<!DOCTYPE html>
+           <html>
+           <head>
+             <style>
+               body {
+                 font-family: 'Inter', system-ui, sans-serif;
+                 padding: 16px;
+                 margin: 0;
+                 line-height: 1.5;
+                 ${bgStyle}
+               }
+               * { box-sizing: border-box; }
+               img { max-width: 100%; border-radius: 8px; }
+               button, .btn {
+                 padding: 8px 14px;
+                 border-radius: 8px;
+                 border: 1px solid #10b981;
+                 background: #10b981;
+                 color: white;
+                 cursor: pointer;
+                 font-weight: 600;
+               }
+               .card, .snail-card {
+                 border: 1px solid ${state.previewDark ? '#333' : '#e4e4e7'};
+                 border-radius: 12px;
+                 padding: 16px;
+                 background: ${state.previewDark ? '#1e1e22' : '#fafafa'};
+               }
+               table { border-collapse: collapse; width: 100%; }
+               th, td { border: 1px solid ${state.previewDark ? '#3f3f46' : '#d4d4d8'}; padding: 8px; text-align: left; }
+               a { color: #0ea5e9; }
+             </style>
+           </head>
+           <body>${html || '<p style="opacity:0.5;font-size:13px;">Pratinjau visual akan muncul di sini...</p>'}</body>
+           </html>`;
+
+      iframe.srcdoc = previewDoc;
+    }
+
+    function setSandboxSample(abbr) {
+      const input = document.getElementById('emmet-input');
+      input.value = abbr;
+      updateSandbox();
+      input.focus();
+      showToast('Contoh Emmet dimuat ke Sandbox!', 'info');
+    }
+
+    function clearSandbox() {
+      const input = document.getElementById('emmet-input');
+      input.value = '';
+      updateSandbox();
+      input.focus();
+    }
+
+    function togglePreviewTheme() {
+      state.previewDark = !state.previewDark;
+      const btn = document.getElementById('preview-theme-btn');
+      if (state.previewDark) {
+        btn.innerHTML = '<i class="fa-solid fa-moon text-indigo-400"></i><span>Mode Gelap</span>';
+      } else {
+        btn.innerHTML = '<i class="fa-solid fa-sun text-amber-400"></i><span>Mode Terang</span>';
+      }
+      updateSandbox();
+    }
+
+    function copyGeneratedHTML() {
+      if (!currentGeneratedHTML) {
+        showToast('Tidak ada kode HTML untuk disalin.', 'warning');
+        return;
+      }
+      // Menggunakan textarea sementara + document.execCommand('copy') sesuai standar iframe
+      const tempArea = document.createElement('textarea');
+      tempArea.value = currentGeneratedHTML;
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Kode HTML berhasil disalin ke clipboard!', 'success');
+      } catch (err) {
+        showToast('Gagal menyalin kode HTML.', 'warning');
+      }
+      document.body.removeChild(tempArea);
+    }
+
+    /**
+     * =========================================================================
+     * 7. LOGIKA MODE TANTANGAN BALAP SIPUT
+     * =========================================================================
+     */
+    function normalizeHTMLForCompare(htmlStr) {
+      // Menyamakan struktur DOM melalui browser parser agar urutan atribut atau spasi ekstra tidak menghukum jawaban benar
+      const clean = htmlStr.trim();
+      if (clean.toLowerCase().startsWith('<!doctype html>')) {
+        return clean.replace(/\s+/g, ' ').toLowerCase();
+      }
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(`<body>${clean}</body>`, 'text/html');
+
+      function serializeNode(el) {
+        if (el.nodeType === Node.TEXT_NODE) {
+          return el.textContent.trim();
+        }
+        if (el.nodeType !== Node.ELEMENT_NODE) return '';
+        const tag = el.tagName.toLowerCase();
+        const attrs = Array.from(el.attributes)
+          .map(a => {
+            if (a.name === 'class') {
+              const sortedClasses = a.value.trim().split(/\s+/).sort().join(' ');
+              return `class="${sortedClasses}"`;
+            }
+            return `${a.name}="${a.value.trim()}"`;
+          })
+          .sort()
+          .join(' ');
+        const attrPart = attrs ? ' ' + attrs : '';
+        const childrenStr = Array.from(el.childNodes).map(serializeNode).join('');
+        return `<${tag}${attrPart}>${childrenStr}</${tag}>`;
+      }
+
+      return Array.from(doc.body.childNodes).map(serializeNode).join('');
+    }
+
+    function renderChallengeUI() {
+      const idx = state.currentChallengeIdx;
+      const ch = CHALLENGES[idx];
+      const isSolved = state.solvedIds.includes(ch.id);
+
+      // Render pills level
+      const pillsContainer = document.getElementById('level-pills');
+      pillsContainer.innerHTML = CHALLENGES.map((item, i) => {
+        const done = state.solvedIds.includes(item.id);
+        const active = i === idx;
+        let classes = 'px-3 py-1.5 rounded-xl text-xs font-mono font-semibold border transition flex items-center gap-1.5 ';
+        if (active) {
+          classes += 'bg-amber-500 text-gray-950 border-amber-400 shadow';
+        } else if (done) {
+          classes += 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40 hover:bg-emerald-500/25';
+        } else {
+          classes += 'bg-[#18181a] text-gray-400 border-vscode-border hover:text-white';
+        }
+        return `<button onclick="selectChallenge(${i})" class="${classes}">
+          ${done ? '<i class="fa-solid fa-check-circle"></i>' : `<span>#${item.id}</span>`}
+          <span class="hidden sm:inline">${item.title.split(' ')[0]}</span>
+        </button>`;
+      }).join('');
+
+      document.getElementById('challenge-badge').textContent = ch.levelLabel + (isSolved ? ' • Selesai ✓' : '');
+      document.getElementById('challenge-xp-reward').textContent = `+${ch.xp} XP`;
+      document.getElementById('challenge-title').textContent = ch.title;
+      document.getElementById('challenge-desc').textContent = ch.desc;
+      document.getElementById('challenge-hint').textContent = ch.hint;
+      document.getElementById('challenge-hint').classList.add('hidden');
+      document.getElementById('hint-toggle-text').textContent = 'Tampilkan';
+      document.getElementById('challenge-target-html').innerHTML = highlightHTML(ch.targetHTML);
+
+      const inputEl = document.getElementById('challenge-input');
+      inputEl.value = isSolved ? ch.targetEmmet : '';
+      document.getElementById('challenge-feedback').classList.add('hidden');
+
+      document.getElementById('btn-prev-level').disabled = idx === 0;
+      document.getElementById('btn-next-level').textContent = idx === CHALLENGES.length - 1 ? 'Selesai 🎉' : 'Level Berikutnya →';
+
+      updateChallengeLivePreview();
+    }
+
+    function updateChallengeLivePreview() {
+      const ch = CHALLENGES[state.currentChallengeIdx];
+      const val = document.getElementById('challenge-input').value;
+      const generated = expandEmmet(val);
+      document.getElementById('challenge-user-output').innerHTML = highlightHTML(generated);
+
+      const indicator = document.getElementById('live-match-indicator');
+      if (!val.trim()) {
+        indicator.innerHTML = '<span class="text-vscode-muted">Menunggu input...</span>';
+        return;
+      }
+
+      const isMatch = normalizeHTMLForCompare(generated) === normalizeHTMLForCompare(ch.targetHTML);
+      if (isMatch) {
+        indicator.innerHTML = '<span class="text-lime-400 font-bold"><i class="fa-solid fa-check mr-1"></i>Struktur Cocok! Tekan Jalankan</span>';
+      } else {
+        indicator.innerHTML = '<span class="text-amber-400"><i class="fa-solid fa-spinner mr-1"></i>Belum cocok dengan target</span>';
+      }
+    }
+
+    function checkChallengeAnswer() {
+      const ch = CHALLENGES[state.currentChallengeIdx];
+      const val = document.getElementById('challenge-input').value;
+      const feedback = document.getElementById('challenge-feedback');
+      feedback.classList.remove('hidden');
+
+      if (!val.trim()) {
+        feedback.className = 'rounded-xl p-3.5 text-sm border bg-amber-500/10 border-amber-500/40 text-amber-200 animate-pop';
+        feedback.innerHTML = '<i class="fa-solid fa-circle-exclamation mr-1.5"></i>Ketik singkatan Emmet terlebih dahulu ya!';
+        return;
+      }
+
+      const generated = expandEmmet(val);
+      const isMatch = normalizeHTMLForCompare(generated) === normalizeHTMLForCompare(ch.targetHTML);
+
+      if (isMatch) {
+        const firstTime = !state.solvedIds.includes(ch.id);
+        if (firstTime) {
+          state.solvedIds.push(ch.id);
+          state.xp += ch.xp;
+          saveState();
+          updateGlobalProgressUI(`Wussh! +${ch.xp} XP! 🐌💨`);
+          showToast(`Luar biasa! Level ${ch.id} selesai (+${ch.xp} XP)!`, 'success');
+        } else {
+          updateGlobalProgressUI('Mantap, tetap akurat!');
+          showToast('Jawaban tepat! Kamu sudah menyelesaikan level ini.', 'success');
+        }
+
+        feedback.className = 'rounded-xl p-3.5 text-sm border bg-emerald-500/15 border-emerald-500/50 text-emerald-200 animate-pop';
+        feedback.innerHTML = `
+          <div class="font-bold text-lime-300 flex items-center gap-2 mb-1">
+            <span>🐌🎉</span>
+            <span>Tepat Sekali! Siput melaju kencang di lintasan!</span>
+          </div>
+          <p class="text-xs text-emerald-100/90">Singkatan <code class="bg-black/30 px-1.5 py-0.5 rounded font-mono text-lime-300">${escapeHTML(val)}</code> berhasil menghasilkan struktur HTML yang diminta.</p>
+        `;
+        renderChallengeUI();
+        // Pertahankan feedback tetap terlihat setelah render ulang
+        document.getElementById('challenge-feedback').classList.remove('hidden');
+      } else {
+        feedback.className = 'rounded-xl p-3.5 text-sm border bg-rose-500/15 border-rose-500/40 text-rose-200 animate-pop';
+        feedback.innerHTML = `
+          <div class="font-bold text-rose-300 mb-1"><i class="fa-solid fa-xmark mr-1.5"></i>Belum Cocok Nih!</div>
+          <p class="text-xs">Bandingkan kolom <strong>Hasil HTML dari Ketikanmu</strong> dengan <strong>Target Struktur HTML</strong> di sebelah kiri. Perhatikan nama tag, class, atribut, atau teksnya.</p>
+        `;
+      }
+    }
+
+    function toggleChallengeHint() {
+      const hintEl = document.getElementById('challenge-hint');
+      const toggleText = document.getElementById('hint-toggle-text');
+      const isHidden = hintEl.classList.contains('hidden');
+      if (isHidden) {
+        hintEl.classList.remove('hidden');
+        toggleText.textContent = 'Sembunyikan';
+      } else {
+        hintEl.classList.add('hidden');
+        toggleText.textContent = 'Tampilkan';
+      }
+    }
+
+    function selectChallenge(idx) {
+      state.currentChallengeIdx = idx;
+      saveState();
+      renderChallengeUI();
+    }
+
+    function prevChallenge() {
+      if (state.currentChallengeIdx > 0) {
+        selectChallenge(state.currentChallengeIdx - 1);
+      }
+    }
+
+    function nextChallenge() {
+      if (state.currentChallengeIdx < CHALLENGES.length - 1) {
+        selectChallenge(state.currentChallengeIdx + 1);
+      } else {
+        showToast('Kamu sudah berada di level terakhir! Cek lintasan siputmu!', 'info');
+      }
+    }
+
+    function resetProgress() {
+      state.solvedIds = [];
+      state.xp = 0;
+      state.currentChallengeIdx = 0;
+      saveState();
+      updateGlobalProgressUI('Mulai dari awal lagi!');
+      renderChallengeUI();
+      showToast('Progres Balap Siput telah di-reset.', 'info');
+    }
+
+    /**
+     * =========================================================================
+     * 8. LOGIKA CHEAT SHEET INTERAKTIF
+     * =========================================================================
+     */
+    function renderCheatSheet() {
+      const query = (document.getElementById('cheatsheet-search').value || '').toLowerCase();
+      const grid = document.getElementById('cheatsheet-grid');
+
+      const filtered = CHEATSHEET_ITEMS.filter(item =>
+        item.title.toLowerCase().includes(query) ||
+        item.desc.toLowerCase().includes(query) ||
+        item.operator.toLowerCase().includes(query) ||
+        item.category.toLowerCase().includes(query)
+      );
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-10 text-vscode-muted text-sm">Tidak ditemukan operator yang cocok dengan pencarian "<span class="text-white">${escapeHTML(query)}</span>".</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => {
+        const previewHTML = expandEmmet(item.example);
+        return `
+          <div class="bg-vscode-sidebar border border-vscode-border hover:border-lime-400/50 rounded-2xl p-4 flex flex-col justify-between transition shadow-lg group">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="font-mono text-sm font-bold px-2.5 py-1 rounded-lg bg-lime-500/15 text-lime-300 border border-lime-500/30">${escapeHTML(item.operator)}</span>
+                <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#18181a] text-vscode-muted border border-vscode-border">${item.category}</span>
+              </div>
+              <h3 class="font-bold text-white text-base mb-1">${item.title}</h3>
+              <p class="text-xs text-gray-400 leading-relaxed mb-3">${item.desc}</p>
+
+              <div class="bg-[#141416] rounded-xl p-2.5 border border-vscode-border mb-3">
+                <div class="text-[10px] uppercase tracking-wider text-vscode-muted font-mono mb-1">Singkatan:</div>
+                <code class="text-xs font-mono text-amber-300 break-all">${escapeHTML(item.example)}</code>
+                <div class="text-[10px] uppercase tracking-wider text-vscode-muted font-mono mt-2 mb-1">Hasil HTML:</div>
+                <pre class="text-[11px] font-mono text-gray-300 overflow-x-auto leading-snug">${highlightHTML(previewHTML)}</pre>
+              </div>
+            </div>
+
+            <button onclick="tryInSandbox('${item.example.replace(/'/g, "\\'")}')" class="w-full py-2 px-3 rounded-xl bg-[#1e1e1e] group-hover:bg-lime-500 group-hover:text-gray-950 text-lime-300 border border-lime-500/30 text-xs font-semibold transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-terminal"></i>
+              <span>Coba di Editor</span>
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function tryInSandbox(abbr) {
+      switchTab('sandbox');
+      setSandboxSample(abbr);
+    }
+
+    /**
+     * =========================================================================
+     * 9. INISIALISASI EVENT LISTENERS SAAT HALAMAN DIMUAT
+     * =========================================================================
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      const sandboxInput = document.getElementById('emmet-input');
+      sandboxInput.addEventListener('input', updateSandbox);
+
+      const challengeInput = document.getElementById('challenge-input');
+      challengeInput.addEventListener('input', updateChallengeLivePreview);
+      challengeInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          checkChallengeAnswer();
+        }
+      });
+
+      updateSandbox();
+      updateGlobalProgressUI();
+      renderCheatSheet();
+    });
+  </script>
+</body>
+</html>
